@@ -646,28 +646,24 @@
 .node.mob-node>.shape-svg{opacity:0}
 .node.mob-node.selected>.shape-svg,.node.mob-node.link-origin>.shape-svg{opacity:.65}
 .node.mob-node.selected>.shape-svg>*,.node.mob-node.link-origin>.shape-svg>*{fill:none!important;stroke:#a3b8ff!important;stroke-width:1!important;stroke-dasharray:4 4}
-.mob-card-v3{--mob-pink:#fb7489;--mob-pink-dark:#a63d53;container-type:size;display:block;overflow:visible;inset:2px!important}
-.mob-card-layout-v3{position:absolute;inset:0;display:grid;grid-template-columns:37% minmax(0,1fr);align-items:center;gap:3%;padding:2% 2.5%;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
-.mob-card-stage-v3{position:relative;display:grid;place-items:center;min-width:0;height:100%;isolation:isolate}
-.mob-card-stage-v3>.mob-art{position:absolute!important;width:100%!important;height:90%!important;max-width:none!important;left:0;top:0;z-index:2;filter:drop-shadow(0 3px 3px #0005)}
-.mob-card-stage-v3 .mob-render-img{object-position:center bottom}
-.mob-card-platform-v3{position:absolute;z-index:0;bottom:7%;left:50%;width:63%;aspect-ratio:1;transform:translateX(-50%) rotateX(60deg) rotateZ(45deg);background:linear-gradient(145deg,#702c43aa,#fb7489a8);border:1px solid #ff9aab;border-radius:6%;box-shadow:0 0 12px #fb74896b,0 3px 8px #0006}
-.mob-card-ring-v3{position:absolute;z-index:0;bottom:1%;left:50%;width:92%;height:25%;transform:translateX(-50%);border:2px solid #fa718899;border-top-color:transparent;border-bottom-color:transparent;border-radius:50%}
-.mob-card-copy-v3{min-width:0;max-height:100%;display:flex;flex-direction:column;justify-content:center;gap:3.1cqh}
-.mob-card-title-v3{display:block;color:#fff;font-size:min(10.3cqw,26cqh);font-weight:900;letter-spacing:-.045em;line-height:1.04;overflow-wrap:anywhere;max-height:2.08em;overflow:hidden;-webkit-text-stroke:.055em #19191f;paint-order:stroke fill;text-shadow:0 2px 3px #0009}
-.mob-card-badge-v3{position:relative;display:flex;align-items:center;justify-content:center;gap:.45em;min-width:0;color:#ff8296;font-size:min(4.5cqw,10cqh);font-weight:750;line-height:1.1;white-space:nowrap;padding:.38em .7em;background:linear-gradient(105deg,#ff8498,#9a384d);clip-path:polygon(5% 0,95% 0,100% 50%,95% 100%,5% 100%,0 50%);isolation:isolate}
-.mob-card-badge-v3:before{content:"";position:absolute;inset:2px;background:linear-gradient(110deg,#3a1a29,#51232e);clip-path:inherit;z-index:-1}
-.mob-card-badge-v3>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.mob-card-badge-v3 svg,.mob-card-stat-v3 svg{width:1.12em;height:1.12em;flex:none;color:var(--mob-pink);filter:drop-shadow(0 1px 2px #f86f8866)}
-.mob-card-divider-v3{display:flex;align-items:center;gap:4%;height:5cqh;margin:1% 0;color:#d95c74}
-.mob-card-divider-v3:before,.mob-card-divider-v3:after{content:"";height:1.5px;flex:1;background:linear-gradient(90deg,transparent,currentColor);border-radius:3px}
-.mob-card-divider-v3:after{transform:rotate(180deg)}
-.mob-card-divider-v3 i{width:5cqh;height:5cqh;transform:rotate(45deg);border:1.5px solid #f47e92;box-shadow:inset 0 0 0 1px #e5708455}
-.mob-card-stats-v3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4cqh 4%;min-width:0}
-.mob-card-stat-v3{position:relative;display:flex;align-items:center;justify-content:center;gap:.25em;min-width:0;font-size:min(4.15cqw,9.5cqh);line-height:1.15;padding:.55em .28em .55em .48em;border-radius:0 999px 999px 0;background:linear-gradient(115deg,#fc8294,#a94759 28%,#4b4951 30%,#4b4951);clip-path:polygon(10% 0,100% 0,100% 100%,10% 100%,0 50%);isolation:isolate}
-.mob-card-stat-v3:before{content:"";position:absolute;inset:1.5px 1.5px 1.5px 5%;border-radius:inherit;clip-path:inherit;background:linear-gradient(150deg,#333139,#1d1d23);z-index:-1}
-.mob-stat-label-v3{color:#bfc0c8;font-size:.86em;font-weight:650;flex:none}
-.mob-card-stat-v3 b{color:#fff;font-weight:800;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.mob-card-v3{container-type:size;display:block;inset:2px!important}
+.mob-card-layout-v3{position:absolute;inset:0;display:grid;grid-template-columns:63% 37%;grid-template-rows:100%;isolation:isolate;border-radius:8cqh;overflow:hidden;background:#101921;color:#f7fbff;font-family:Arial,Helvetica,sans-serif;text-align:left;box-shadow:inset 0 0 0 1px #99dad930,0 3px 9px #0003}
+.mob-card-stage-v3{position:relative;grid-column:2;grid-row:1;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 87%,#55ecce42,transparent 55%),linear-gradient(125deg,#183538,#12252e);border-left:1px solid #82fada24}
+.mob-card-stage-v3:before{content:"";position:absolute;width:80%;aspect-ratio:1;border:1px solid #80ffde38;border-radius:50%;box-shadow:0 0 0 5cqh #65f8ec08,0 0 0 10cqh #65f8ec08}
+.mob-card-stage-v3:after{content:"";position:absolute;bottom:4%;width:78%;height:10%;background:radial-gradient(ellipse,#061518cc,transparent 70%)}
+.mob-card-stage-v3>.mob-art{position:absolute!important;width:96%!important;height:88%!important;max-width:none!important;left:2%;top:5%;z-index:2;filter:drop-shadow(0 3px 3px #0005)}
+.mob-card-stage-v3 .mob-render-img{object-position:center}
+.mob-card-copy-v3{grid-area:1/1;display:grid;grid-template-rows:21% 15% 64%;padding:5cqh 4cqw;min-width:0;align-items:center}
+.mob-card-title-v3{color:#fff;font-size:min(7.7cqw,16cqh,var(--name-fit));letter-spacing:-.035em;font-weight:800;line-height:1.04;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mob-card-badge-v3{color:#72e6cd;font-size:min(3.2cqw,6.6cqh);font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.mob-card-stats-v3{display:grid;grid-template-rows:repeat(4,1fr);height:100%;min-width:0}
+.mob-card-stat-v3{display:flex;align-items:center;gap:1.7cqw;border-top:1px solid #ffffff17;font-size:min(4.4cqw,9.3cqh);line-height:1;font-weight:700;color:#ff7988}
+.mob-card-stat-v3:nth-child(2){color:#78bcff}
+.mob-card-stat-v3:nth-child(3){color:#ffbc74}
+.mob-card-stat-v3:nth-child(4){color:#76e3ca}
+.mob-card-stat-v3 svg{width:1em;height:1em;flex:none}
+.mob-stat-label-v3{color:#b4c5d2;font-size:.81em;letter-spacing:.04em}
+.mob-card-stat-v3 b{margin-left:auto;color:#fff;font-size:min(1.14em,var(--value-fit));font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mob-card-editor-v3{position:relative;aspect-ratio:2.08;min-height:110px;width:100%;margin-bottom:5px}
 .mob-card-editor-v3>.mob-card-v3{position:absolute;inset:0!important}
 
@@ -958,8 +954,13 @@ function mobCardIcon(key){
 function mobCardMarkup(p){
  const f=p.fields||{},m=mobFind(f.base),tier=MOB_TIER.find(x=>x[0]===f.tier)||MOB_TIER[0],e=escapeHTML;
  const name=p.name||m[1],category=tier[1]+' · '+mobCategory(m);
- const stat=(key,label,value)=>'<span class="mob-card-stat-v3" title="'+e(label+' '+(value===''||value==null?'–':String(value)))+'">'+mobCardIcon(key)+'<span class="mob-stat-label-v3">'+label+'</span><b>'+e(value===''||value==null?'–':String(value))+'</b></span>';
- return '<div class="mob-card-layout-v3"><div class="mob-card-stage-v3"><span class="mob-card-ring-v3"></span><span class="mob-card-platform-v3"></span>'+mobArt(f.base)+'</div><div class="mob-card-copy-v3"><strong class="mob-card-title-v3" title="'+e(name)+'">'+e(name)+'</strong><span class="mob-card-badge-v3" title="'+e(category)+'">'+mobCardIcon('skull')+'<span>'+e(category)+'</span></span><span class="mob-card-divider-v3" aria-hidden="true"><i></i></span><div class="mob-card-stats-v3">'+stat('hp','HP',f.hp)+stat('def','DEF',f.defense)+stat('dmg','DMG',f.damage)+stat('xp','XP',f.xp)+'</div></div></div>';
+ const stat=(key,label,value)=>{
+  const raw=String(value??'').trim();
+  const shown=raw.replace(/^([+-]?)(\d+)(?:\.(\d+))?$/,(_,sign,digits,frac)=>sign+digits.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(frac?','+frac:''))||'–';
+  const fit=33/(shown.length*.59);
+  return '<span class="mob-card-stat-v3" title="'+e(label+' '+shown)+'">'+mobCardIcon(key)+'<span class="mob-stat-label-v3">'+label+'</span><b style="--value-fit:'+fit+'cqw">'+e(shown)+'</b></span>';
+ };
+ return '<div class="mob-card-layout-v3"><div class="mob-card-stage-v3">'+mobArt(f.base)+'</div><div class="mob-card-copy-v3"><strong class="mob-card-title-v3" style="--name-fit:'+(88/name.length)+'cqw" title="'+e(name)+'">'+e(name)+'</strong><span class="mob-card-badge-v3">'+e(category)+'</span><div class="mob-card-stats-v3">'+stat('hp','HP',f.hp)+stat('def','DEF',f.defense)+stat('dmg','DMG',f.damage)+stat('xp','XP',f.xp)+'</div></div></div>';
 }
 function mobNodeCard(n){return '<div class="mob-node-card mob-card-v3" style="color:'+escapeHTML(n.textColor)+';font-size:'+n.fontSize+'px">'+mobCardMarkup(n.plan)+'</div>'}
 

@@ -746,7 +746,7 @@ button.gear-cell:hover,button.gear-cell[aria-pressed=true]{outline:2px solid #83
       <button type="button" class="item-tab" data-catalog-tab="custom" role="tab" aria-selected="false" aria-controls="itemGrid">Eigene</button>
     </div>
     <input class="item-search" id="itemSearch" type="search" placeholder="Item oder ID suchen …" autocomplete="off" aria-label="Minecraft-Item suchen">
-    <label class="ci-mode"><input type="checkbox" id="ciFreeMode"> Nur Icon auf Mindmap</label><button type="button" class="btn" id="customGalleryOpen" style="margin:6px 0;min-height:38px;border-color:#7663ab;color:#ded0ff">▦ Custom Items verwalten</button><div class="item-filter-row"><span id="itemCount">Katalog wird geladen …</span><button id="itemRefresh" type="button">Aktualisieren</button></div>
+    <label class="ci-mode"><input type="checkbox" id="ciFreeMode"> Auch per Klick als Icon hinzufügen</label><button type="button" class="btn" id="customGalleryOpen" style="margin:6px 0;min-height:38px;border-color:#7663ab;color:#ded0ff">▦ Custom Items verwalten</button><div class="item-filter-row"><span id="itemCount">Katalog wird geladen …</span><button id="itemRefresh" type="button">Aktualisieren</button></div>
     <div class="item-catalog-scroll" id="catalogScroll"><div id="itemGrid" class="item-grid"></div><button class="item-load-more" id="itemMore">Mehr anzeigen</button></div>
     <div class="item-panel-footer"><button class="btn" id="clearCraftSlot">Slot leeren</button><button class="btn" id="closeItemsBottom">Fertig</button></div>
   </section>
@@ -1304,7 +1304,7 @@ function focusCraftBesideCatalog(){
  }
  renderView();
 }
-function openCatalog(){const panel=$('itemPanel');panel.classList.add('show');document.querySelector('.app').classList.add('catalog-open');focusCraftBesideCatalog();$('itemHint').textContent=chosenSlot?(chosenSlot.key==='out'?'Wähle das Endprodukt – frei einstellbar für eigene Rezepte.':'Wähle ein Item oder ziehe es in einen Slot.'):'Wähle einen Slot im Inventar oder ziehe ein Item hinein.'; $('itemHint').textContent+='  ★ als Favorit markieren · ✎ eigene Variante erstellen.';renderCatalog();if(!catalogLoaded)loadCatalog();}
+function openCatalog(){const panel=$('itemPanel');panel.classList.add('show');document.querySelector('.app').classList.add('catalog-open');focusCraftBesideCatalog();$('itemHint').textContent=chosenSlot?(chosenSlot.key==='out'?'Wähle das Endprodukt – frei einstellbar für eigene Rezepte.':'Wähle ein Item oder ziehe es in einen Slot.'):'Ziehe ein Item auf die freie Fläche oder in einen Inventar-Slot.'; $('itemHint').textContent+='  ★ Favorit · ✎ Bearbeiten.';renderCatalog();if(!catalogLoaded)loadCatalog();}
 function closeCatalog(){$('ciFreeMode').checked=false;$('itemPanel').classList.remove('show');document.querySelector('.app').classList.remove('catalog-open');}
 function normalizeCatalogPayload(raw){
  // 26.3-Item-Registry bevorzugen; ältere Listen nur als Reserve verwenden.
@@ -1857,8 +1857,11 @@ $('itemGrid').addEventListener('click',event=>{const favorite=event.target.close
 let dragGhost=null,hoverSlot=null,ignoreCatalogClickUntil=0;
 function setDropHighlight(el){if(hoverSlot&&hoverSlot!==el)hoverSlot.classList.remove('drag-target');hoverSlot=el;if(el)el.classList.add('drag-target')}
 function beginCatalogDrag(event){const target=event.target.closest('[data-item]');if(!target||event.button>0)return;catalogItemDrag={pointer:event.pointerId,item:target.dataset.item,startX:event.clientX,startY:event.clientY,moved:false};try{target.setPointerCapture(event.pointerId)}catch{}}
-function moveCatalogDrag(event){if(!catalogItemDrag||catalogItemDrag.pointer!==event.pointerId)return;const drag=catalogItemDrag;if(Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>7)drag.moved=true;if(!drag.moved)return;event.preventDefault();if(!dragGhost){dragGhost=document.createElement('div');dragGhost.className='item-drag-ghost';dragGhost.innerHTML=itemImg(drag.item);document.body.appendChild(dragGhost)}dragGhost.style.left=event.clientX+'px';dragGhost.style.top=event.clientY+'px';const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('.craft-slot');setDropHighlight(target||null)}
-function endCatalogDrag(event){if(!catalogItemDrag||catalogItemDrag.pointer!==event.pointerId)return;const drag=catalogItemDrag;if(drag.moved){ignoreCatalogClickUntil=performance.now()+500;const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('.craft-slot');if(target){const n=byId(target.closest('.node')?.dataset.id);if(n){chosenSlot={id:n.id,key:target.dataset.slot};selectedNode=n.id;selectedEdge=null;setCraftSlot(n,target.dataset.slot,drag.item);refreshSelection();}}else notify('Ziehe das Item direkt auf einen Inventar-Slot.')}if(dragGhost){dragGhost.remove();dragGhost=null}setDropHighlight(null);catalogItemDrag=null;}
+function moveCatalogDrag(event){if(!catalogItemDrag||catalogItemDrag.pointer!==event.pointerId)return;const drag=catalogItemDrag;if(Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>7)drag.moved=true;if(!drag.moved)return;event.preventDefault();if(!dragGhost){dragGhost=document.createElement('div');dragGhost.className='item-drag-ghost';dragGhost.style.cssText='background:transparent;border:0;box-shadow:none';dragGhost.innerHTML=itemImg(drag.item);document.body.appendChild(dragGhost)}dragGhost.style.left=event.clientX+'px';dragGhost.style.top=event.clientY+'px';const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('.craft-slot');setDropHighlight(target||null)}
+function endCatalogDrag(event){if(!catalogItemDrag||catalogItemDrag.pointer!==event.pointerId)return;const drag=catalogItemDrag;if(drag.moved&&event.type==='pointerup'){ignoreCatalogClickUntil=performance.now()+500;const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('.craft-slot');if(target){const n=byId(target.closest('.node')?.dataset.id);if(n){chosenSlot={id:n.id,key:target.dataset.slot};selectedNode=n.id;selectedEdge=null;setCraftSlot(n,target.dataset.slot,drag.item);refreshSelection();}}else {
+ const hit=document.elementFromPoint(event.clientX,event.clientY);
+ if(hit?.closest('#viewport')&&!hit.closest('.node'))ciAddMapItem(drag.item,true,worldAt(event.clientX,event.clientY));
+}}if(dragGhost){dragGhost.remove();dragGhost=null}setDropHighlight(null);catalogItemDrag=null;}
 $('itemGrid').addEventListener('pointerdown',beginCatalogDrag);
 window.addEventListener('pointermove',moveCatalogDrag);
 window.addEventListener('pointerup',endCatalogDrag);
@@ -1974,12 +1977,13 @@ function ciRefreshMapItems(i){
   if(!n.plan.iconOnly&&!objectPositionLocked(n))n.h=Math.max(n.h,ciMapHeight(i,n.w,n.fontSize));
  }
 }
-function ciAddMapItem(id,iconOnly=false){
+function ciAddMapItem(id,iconOnly=false,dropPoint=null){
  const i=customItem(id)||(iconOnly&&catalog.find(x=>x.id===id));if(!i){notify('Custom Item nicht gefunden.');return}
  if(board.nodes.length>=1500){notify('Maximal 1500 Elemente pro Mindmap.');return}
- const w=iconOnly?112:460,fontSize=14,h=iconOnly?w:ciMapHeight(i,w,fontSize),p=placeNext(w,h),plan=sbPlan({type:'custom_item',iconOnly,name:i.name,fields:{item:i.id}});
+ const w=iconOnly?112:460,fontSize=14,h=iconOnly?w:ciMapHeight(i,w,fontSize),p=dropPoint||placeNext(w,h),plan=sbPlan({type:'custom_item',iconOnly,name:i.name,fields:{item:i.id}});
  const n=normNode({id:uid(),kind:'shape',plan,x:Math.round(p.x-w/2),y:Math.round(p.y-h/2),w,h,shape:'round',filled:true,fillColor:'#151a24',borderColor:'#76619d',borderWidth:2,fontSize});
- sbClose();closeCatalog();board.nodes.push(n);selectedNode=n.id;selectedEdge=null;chosenSlot=null;setLinkMode(false);renderNodes();save();
+ if(!dropPoint){sbClose();closeCatalog()}board.nodes.push(n);selectedNode=n.id;selectedEdge=null;chosenSlot=null;setLinkMode(false);renderNodes();save();
+ if(dropPoint)return;
  view.scale=clamp(Math.min(view.scale,(innerWidth-40)/n.w,(innerHeight-130)/n.h),.25,3);view.x=innerWidth/2-(n.x+n.w/2)*view.scale;view.y=innerHeight/2-(n.y+n.h/2)*view.scale;renderView();
  notify(iconOnly?'Icon hinzugefügt.':'Custom Item auf Mindmap hinzugefügt.');
 }

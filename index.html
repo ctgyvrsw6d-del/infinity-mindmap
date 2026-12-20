@@ -538,13 +538,16 @@
 .eq-map-preview.has-snapshot .eq-3d-view{visibility:hidden}
 .eq-map-glint-preview{position:absolute;inset:0;margin:auto;overflow:hidden;pointer-events:none;isolation:isolate}
 .eq-map-glint-preview>img{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;pointer-events:none}
-.eq-map-glint-mask{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-.eq-map-glint-flow{position:absolute;inset:-64px;will-change:transform;background:repeating-linear-gradient(135deg,rgba(116,57,225,.06) 0px,rgba(116,57,225,.06) 8px,rgba(178,113,255,.24) 13px,rgba(222,181,255,.62) 17px,rgba(167,91,250,.25) 21px,rgba(116,57,225,.06) 26px,rgba(116,57,225,.06) 32px);animation:eqMapGlintFlow 1.65s linear infinite}
+.eq-map-glint-mask{clip-path:inset(2px);contain:paint;position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.eq-map-glint-flow{position:absolute;inset:0 0 0 -46px;will-change:transform;background:repeating-linear-gradient(135deg,transparent 0px,rgba(132,75,238,.04) 6px,rgba(174,112,255,.16) 12px,rgba(229,200,255,.39) 16px,rgba(182,129,255,.15) 20px,transparent 27px,transparent 32px);animation:eqMapGlintFlow 2.4s linear infinite}
 @keyframes eqMapGlintFlow{from{transform:translate3d(0,0,0)}to{transform:translate3d(45.254834px,0,0)}}
 @media(prefers-reduced-motion:reduce){.eq-map-glint-flow{animation:none}}
 
 .node.equipment-map-node{background:transparent!important;border:0!important;box-shadow:none!important}
 .eq-map-preview{isolation:isolate}
+.eq-map-preview.has-snapshot .eq-3d-view{display:none!important}
+.eq-map-preview .eq-map-snapshot,.eq-map-glint-preview>img{image-rendering:auto;filter:contrast(1.06) saturate(1.04) drop-shadow(0 3px 3px #0005)}
+
 .eq-map-preview .eq-3d-view{display:block!important}
 .node.equipment-map-node.selected .eq-map-preview{filter:drop-shadow(0 0 4px #a3b8ff44)}
 
@@ -2445,7 +2448,7 @@ function equipmentDepthRenderer(view,model,options={}){
  const render=(time=0,previewPass=0)=>{
   if(disposed||!ready||!canvas.isConnected)return;
   const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;
-  const ratio=options.snapshot?Math.min(1.5,window.devicePixelRatio||1,512/Math.max(w,h)):Math.min(3,window.devicePixelRatio||1),width=Math.max(1,Math.round(w*ratio)),height=Math.max(1,Math.round(h*ratio));
+  const ratio=options.snapshot?Math.min(3,1024/Math.max(w,h)):Math.min(3,window.devicePixelRatio||1),width=Math.max(1,Math.round(w*ratio)),height=Math.max(1,Math.round(h*ratio));
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
   gl.viewport(0,0,width,height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   // Fit the complete model, including the held-item mesh, within the actual canvas.
@@ -2547,7 +2550,7 @@ function equipmentMapPreviews(){
    if(!target.isConnected||target.classList.contains('has-snapshot'))continue;
    const n=byId(target.closest('.node')?.dataset.id);if(!n?.plan||n.plan.type!=='equipment')continue;
    const fields=n.plan.fields;
-   const key=JSON.stringify(['continuous-masked-glint-v5',n.w,n.h,['helmet','chestplate','leggings','boots','weapon'].map(k=>{const i=customItem(fields[k]);return i?[i.id,i.baseId,i.dyeRecipe,i.enchanted,i.details]:null})]);
+   const key=JSON.stringify(['soft-glint-v6',n.w,n.h,['helmet','chestplate','leggings','boots','weapon'].map(k=>{const i=customItem(fields[k]);return i?[i.id,i.baseId,i.dyeRecipe,i.enchanted,i.details]:null})]);
    if(state.cache.has(key)){show(target,state.cache.get(key));continue}
    const view=target.querySelector('.eq-3d-view'),model=view?.querySelector('.eq-3d-model');if(!view||!model)continue;
    model.style.setProperty('--yaw','-28deg');model.style.setProperty('--pitch','-12deg');

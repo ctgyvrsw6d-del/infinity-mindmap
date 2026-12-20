@@ -545,6 +545,21 @@
 
 .node.equipment-map-node{background:transparent!important;border:0!important;box-shadow:none!important}
 .eq-map-preview{isolation:isolate}
+.gear-choice{display:flex;gap:4px;align-items:center;margin:0 0 10px;color:#afbdd0;font-size:12px}
+.gear-choice span{margin-right:auto}
+.gear-choice button{font:inherit;font-weight:600;cursor:pointer;background:#171c28;color:#bac4d5;border:1px solid #414959;padding:7px 10px;border-radius:7px}
+.gear-choice button[aria-pressed=true]{background:#263f50;border-color:#72cce1;color:#e3fbff}
+.gear-frame{container-type:size;width:100%;height:100%;display:grid;place-items:center}
+.equipment-map-node>.gear-frame{position:absolute;inset:0;pointer-events:none}
+.eq-avatar>.gear-frame{height:240px}
+.gear-grid{display:grid;grid-template-rows:repeat(4,var(--cell));grid-auto-flow:column;grid-auto-columns:var(--cell);gap:calc(var(--cell)*.06)}
+.gear-cell{display:grid;place-items:center;position:relative;box-sizing:border-box;padding:0;margin:0;min-width:0;min-height:0;border:1px solid var(--rim);border-radius:11%;background:linear-gradient(145deg,#343e50,#121823 82%);box-shadow:inset 0 1px 2px #ffffff18,0 2px 4px #0005}
+button.gear-cell{cursor:pointer}
+button.gear-cell:hover,button.gear-cell[aria-pressed=true]{outline:2px solid #83e4ff;outline-offset:-2px}
+.gear-cell .item-stack-icon{--item-size:calc(var(--cell)*.77)!important;width:var(--item-size)!important;height:var(--item-size)!important;filter:drop-shadow(0 2px 2px #0006)}
+.gear-cell.vacant .item-stack-icon{opacity:.23;filter:grayscale(1)}
+.gear-cell .item-emoji{font-size:calc(var(--cell)*.22)}
+
 .eq-map-preview.has-snapshot .eq-3d-view{display:none!important}
 .eq-map-preview .eq-map-snapshot,.eq-map-glint-preview>img{image-rendering:auto;filter:contrast(1.06) saturate(1.04) drop-shadow(0 3px 3px #0005)}
 
@@ -986,7 +1001,7 @@ const SB_DEFS={
 };
 function sbImage(v){return typeof v==='string'&&v.length<=500000&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:''}
 function sbVal(v,k){return k==='n'?sbNum(v):k==='p'?sbNum(v,0,100):k==='i'?(/^[a-z0-9_]{1,90}$/.test(v||'')?v:''):sbText(v,k==='a'?2000:240)}
-function sbPlan(p){if(!p||!Object.hasOwn(SB_DEFS,p.type))return undefined;const d=SB_DEFS[p.type];return {type:p.type,name:sbText(p.name,100),status:['planned','doing','done'].includes(p.status)?p.status:'planned',notes:sbText(p.notes,3000),fields:Object.fromEntries(d.fields.map(([k,l,t])=>[k,sbVal(p.fields?.[k],t)])),rows:Array.isArray(p.rows)?p.rows.slice(0,200).map((row,i)=>p.type==='mob'?mdNormalize(row,i):Object.fromEntries(d.rows.map(([k,l,t])=>[k,sbVal(row?.[k],t)]))):[],image:sbImage(p.image)}}
+function sbPlan(p){if(!p||!Object.hasOwn(SB_DEFS,p.type))return undefined;const d=SB_DEFS[p.type];return {...(p.type==='equipment'&&p.inventoryView===true?{inventoryView:true}:{}),type:p.type,name:sbText(p.name,100),status:['planned','doing','done'].includes(p.status)?p.status:'planned',notes:sbText(p.notes,3000),fields:Object.fromEntries(d.fields.map(([k,l,t])=>[k,sbVal(p.fields?.[k],t)])),rows:Array.isArray(p.rows)?p.rows.slice(0,200).map((row,i)=>p.type==='mob'?mdNormalize(row,i):Object.fromEntries(d.rows.map(([k,l,t])=>[k,sbVal(row?.[k],t)]))):[],image:sbImage(p.image)}}
 function sbLabel(p){if(p.type==='equipment')return '♜ '+(p.name||'Player Equipment')+'\nPlayer Equipment · '+SB_DEFS.equipment.fields.slice(0,14).filter(([k])=>p.fields[k]).length+'/14 Slots';if(p.type==='mob_drop')return p.name||'Mob Drop';if(p.type==='custom_item')return p.name||'Custom Item';if(p.type==='mob')return '☠ '+(p.name||'Mob')+'\nHP: '+(p.fields.hp===''?'–':p.fields.hp)+'  ·  DEF: '+(p.fields.defense===''?'–':p.fields.defense);return SB_DEFS[p.type].icon+' '+(p.name||SB_DEFS[p.type].name)+'\n'+SB_DEFS[p.type].name+(p.rows.length?' · '+p.rows.length+' Einträge':'')+'\n'+({planned:'Geplant',doing:'In Entwicklung',done:'Fertig'}[p.status])}
 function sbGui(g,size){const slots={};for(const [k,v] of Object.entries(g?.slots||{})){if(!/^(0|[1-9][0-9]*)$/.test(k)||Number(k)>=size||!v||typeof v!=='object')continue;const a={label:sbText(v.label,60),target:sbText(v.target,60),hidden:!!v.hidden};if(a.label||a.target||a.hidden)slots[k]=a}return {background:sbImage(g?.background),hideGrid:!!g?.hideGrid,slots}}
 
@@ -2513,7 +2528,22 @@ function equipmentMapNode(n){
  const ports=sides.map(side=>'<button type="button" class="port port-'+side+'" data-side="'+side+'" title="Verbinden" tabindex="-1"></button>').join('');
  return '<div class="node equipment-map-node sb-plan" data-id="'+escapeHTML(n.id)+'" data-shape="rect" style="left:'+n.x+'px;top:'+n.y+'px;width:'+n.w+'px;height:'+n.h+'px;background:transparent;border:0" aria-label="'+escapeHTML(n.plan.name||'Player Equipment')+'">'+equipmentMapCard(n)+ports+'<button class="node-handle move-handle" title="Figur verschieben" aria-label="Figur verschieben" tabindex="-1">⠿</button><button class="node-handle resize-handle" title="Größe verändern" aria-label="Größe verändern" tabindex="-1"><svg viewBox="0 0 16 16"><path d="M5 12h7V5M9 8l3-3"/></svg></button></div>';
 }
+function gearInventory(fields,editable=false){
+ const armor=['helmet','chestplate','leggings','boots'];
+ const extras=equipmentSlots().map(([k])=>k).filter(k=>!armor.includes(k)&&k!=='weapon'&&fields[k]);
+ const keys=[...armor,'weapon',...extras],cols=Math.ceil(keys.length/4);
+ const size='min('+94/cols+'cqw,23.5cqh)';
+ return '<div class="gear-frame"><div class="gear-grid" style="--cell:'+size+'">'+keys.map(k=>{
+  const item=customItem(fields[k]),label=equipmentSlots().find(([key])=>key===k)[1];
+  const title=escapeHTML(label+' · '+(item?.name||(fields[k]?'Fehlendes Item':'Leer')));
+  const tag=editable?'button':'span';
+  const attr=editable?' type="button" data-eq-preview="'+k+'" aria-pressed="'+(sbState.focus===k)+'"':' role="img"';
+  const color=item?SB_RARITY[sbDetails(item.details).rarity]:'#556072';
+  return '<'+tag+attr+' class="gear-cell'+(item?'':' vacant')+'" style="--rim:'+color+'" title="'+title+'" aria-label="'+title+'">'+itemImg(item?.id||EQ_PLACEHOLDERS[k])+'</'+tag+'>';
+ }).join('')+'</div></div>';
+}
 function equipmentMapCard(n){
+ if(n.plan.inventoryView)return gearInventory(n.plan.fields);
  return '<div class="eq-map-preview" aria-label="'+escapeHTML(n.plan.name||'Player Equipment')+'">'+equipmentAvatar(n.plan.fields)+'</div>';
 }
 function equipmentMapPreviews(){
@@ -2577,7 +2607,7 @@ function equipmentBindAvatar(){
 }
 function equipmentRender(){
  const st=sbState;if(st?.mode!=='equipment')return;const p=st.draft,builds=board.nodes.filter(n=>n.plan?.type==='equipment');
- sbShow('Player Equipment Simulator','<div class="equipment-designer"><div class="eq-kicker">ETERNAL SKYBLOCK / BUILD PLANNER</div><div class="eq-top">'+sbSelect('Gespeicherte Builds','eqBuild',[['','＋ Neuer Build'],...builds.map(n=>[n.id,n.plan.name])],st.id||'')+sbField('Build-Name','eqName',p.name)+'<div class="eq-top-actions"><button class="btn" data-eq-action="new">＋ Neu</button><button class="btn" data-eq-action="copy">Duplizieren</button></div></div><div class="equipment-layout"><section class="eq-panel"><div class="eq-heading"><div><div class="eq-kicker">01 / LOADOUT</div><h3>Equipment</h3></div><span class="eq-count" id="eqCount"></span></div><div class="eq-stage"><div class="eq-rack" id="eqLeft"></div><div class="eq-avatar" id="eqAvatar"></div><div class="eq-rack" id="eqRight"></div></div><div class="eq-accessories" id="eqAccessories"></div><div class="eq-heading eq-stats-head"><div><div class="eq-kicker">02 / ATTRIBUTES</div><h3>Total Stats</h3></div><span class="eq-count">Basis + Gear</span></div><div class="eq-stat-grid" id="eqTotals"></div><details class="eq-base"><summary>Basiswerte bearbeiten</summary><div class="combat-fields">'+SB_STATS.map((k,i)=>sbField(k,'eq_base'+i,p.fields['base'+i]||0,'n','min="0"')).join('')+'</div><p class="tiny-note">Basiswerte werden zusätzlich zu den Item-Stats gerechnet.</p></details></section><section class="eq-panel eq-picker"><div class="eq-heading"><div><div class="eq-kicker">03 / ITEM COLLECTION</div><h3>Custom Items</h3></div><button class="btn" data-eq-action="items">＋ Items</button></div><div class="eq-picker-head" id="eqPickerHead"></div><input class="eq-picker-search" id="eqSearch" placeholder="Items suchen …" aria-label="Custom Items suchen" autocomplete="off"><div id="eqGallery" class="eq-gallery"></div><div class="eq-heading" style="margin:6px 0 0"><div><div class="eq-kicker">04 / ITEM DETAILS</div><h3>Ingame-Vorschau</h3></div><button class="btn" data-eq-action="clear">Entfernen</button></div><div class="eq-preview" id="eqPreview"></div><p class="tiny-note">Tippe links auf einen Ausrüstungsslot und wähle hier ein Custom Item. Alle Stats aktualisieren sich sofort. Set-Boni und Fähigkeiten werden noch nicht berechnet.</p></section></div><div class="eq-actions"><button class="btn" data-eq-action="cancel">Schließen</button><button class="btn" data-eq-action="test">⚔ Im Combat Simulator testen</button><button class="btn primary" data-eq-action="save">Build speichern</button></div></div>');
+ sbShow('Player Equipment Simulator','<div class="equipment-designer"><div class="eq-kicker">ETERNAL SKYBLOCK / BUILD PLANNER</div><div class="eq-top">'+sbSelect('Gespeicherte Builds','eqBuild',[['','＋ Neuer Build'],...builds.map(n=>[n.id,n.plan.name])],st.id||'')+sbField('Build-Name','eqName',p.name)+'<div class="eq-top-actions"><button class="btn" data-eq-action="new">＋ Neu</button><button class="btn" data-eq-action="copy">Duplizieren</button></div></div><div class="equipment-layout"><section class="eq-panel"><div class="eq-heading"><div><div class="eq-kicker">01 / LOADOUT</div><h3>Equipment</h3></div><span class="eq-count" id="eqCount"></span></div><div class="gear-choice" role="group" aria-label="Ansicht auf der Mindmap"><span>Ansicht</span><button type="button" data-eq-action="avatar" aria-pressed="'+(!p.inventoryView)+'">3D-Spieler</button><button type="button" data-eq-action="inventory" aria-pressed="'+!!p.inventoryView+'">Inventar</button></div><div class="eq-stage"><div class="eq-rack" id="eqLeft"></div><div class="eq-avatar" id="eqAvatar"></div><div class="eq-rack" id="eqRight"></div></div><div class="eq-accessories" id="eqAccessories"></div><div class="eq-heading eq-stats-head"><div><div class="eq-kicker">02 / ATTRIBUTES</div><h3>Total Stats</h3></div><span class="eq-count">Basis + Gear</span></div><div class="eq-stat-grid" id="eqTotals"></div><details class="eq-base"><summary>Basiswerte bearbeiten</summary><div class="combat-fields">'+SB_STATS.map((k,i)=>sbField(k,'eq_base'+i,p.fields['base'+i]||0,'n','min="0"')).join('')+'</div><p class="tiny-note">Basiswerte werden zusätzlich zu den Item-Stats gerechnet.</p></details></section><section class="eq-panel eq-picker"><div class="eq-heading"><div><div class="eq-kicker">03 / ITEM COLLECTION</div><h3>Custom Items</h3></div><button class="btn" data-eq-action="items">＋ Items</button></div><div class="eq-picker-head" id="eqPickerHead"></div><input class="eq-picker-search" id="eqSearch" placeholder="Items suchen …" aria-label="Custom Items suchen" autocomplete="off"><div id="eqGallery" class="eq-gallery"></div><div class="eq-heading" style="margin:6px 0 0"><div><div class="eq-kicker">04 / ITEM DETAILS</div><h3>Ingame-Vorschau</h3></div><button class="btn" data-eq-action="clear">Entfernen</button></div><div class="eq-preview" id="eqPreview"></div><p class="tiny-note">Tippe links auf einen Ausrüstungsslot und wähle hier ein Custom Item. Alle Stats aktualisieren sich sofort. Set-Boni und Fähigkeiten werden noch nicht berechnet.</p></section></div><div class="eq-actions"><button class="btn" data-eq-action="cancel">Schließen</button><button class="btn" data-eq-action="test">⚔ Im Combat Simulator testen</button><button class="btn primary" data-eq-action="save">Build speichern</button></div></div>');
  equipmentRefresh();
 }
 function equipmentSync(){
@@ -2596,7 +2626,7 @@ function equipmentRefresh(updateGallery=true){
  $('eqRight').innerHTML=['weapon','necklace','cloak','belt','gloves'].map(equipmentSlotMarkup).join('');
  $('eqAccessories').innerHTML=['accessory1','accessory2','accessory3','accessory4','pet'].map(equipmentSlotMarkup).join('');
  $('eqCount').textContent=equipmentSlots().filter(([k])=>customItem(f[k])).length+' / 14 equipped';
- $('eqAvatar').innerHTML=equipmentAvatar(f)+'<div class="eq-avatar-name">'+e(st.draft.name||'New Build')+'</div><small>PLAYER LOADOUT</small>';
+ $('eqAvatar').innerHTML=st.draft.inventoryView?gearInventory(f,true):equipmentAvatar(f)+'<div class="eq-avatar-name">'+e(st.draft.name||'New Build')+'</div><small>PLAYER LOADOUT</small>';
  equipmentBindAvatar();
  $('eqTotals').innerHTML=SB_STATS.map(k=>{const a=totals[k],u=pct.has(k)?'%':'',tip='Basis '+combatFmt(a.base)+' · Gear '+combatFmt(a.gear);return '<div class="eq-stat" title="'+e(tip)+'">'+itemImg(EQ_STAT_ICONS[k])+'<small>'+e(k)+'</small><strong class="'+(a.total<0?'negative':a.total>0?'nonzero':'')+'">'+combatFmt(a.total)+u+'</strong></div>'}).join('');
  const i=customItem(f[st.focus]),label=equipmentSlots().find(x=>x[0]===st.focus)[1];
@@ -2649,6 +2679,11 @@ $('sbContent').addEventListener('click',e=>{
  const a=b.dataset.eqAction,st=sbState;
  if(a==='back'&&st?.mode==='combat'&&st.equipmentId){equipmentOpen(st.equipmentId);return}
  if(st?.mode!=='equipment')return;
+ if(a==='inventory'||a==='avatar'){
+  st.draft.inventoryView=a==='inventory';st.dirty=true;
+  b.parentElement.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+  equipmentRefresh(false);return
+ }
  if(b.dataset.eqPreview){st.focus=b.dataset.eqPreview;$('eqSearch').value='';equipmentRefresh();if(window.matchMedia('(max-width:680px)').matches)$('eqPickerHead').scrollIntoView({block:'nearest',behavior:'smooth'});return}
  if(b.dataset.eqPick){if(customItem(b.dataset.eqPick)){st.draft.fields[st.focus]=b.dataset.eqPick;st.dirty=true;equipmentRefresh()}return}
  if(a==='clear'){st.draft.fields[st.focus]='';st.dirty=true;equipmentRefresh();return}

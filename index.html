@@ -2531,7 +2531,7 @@ function equipmentMapNode(n){
 function gearInventory(fields,editable=false){
  const armor=['helmet','chestplate','leggings','boots'];
  const extras=equipmentSlots().map(([k])=>k).filter(k=>!armor.includes(k)&&k!=='weapon'&&fields[k]);
- const keys=[...armor,'weapon',...extras],cols=Math.ceil(keys.length/4);
+ const keys=[...armor,...extras],cols=Math.ceil(keys.length/4);
  const size='min('+94/cols+'cqw,23.5cqh)';
  return '<div class="gear-frame"><div class="gear-grid" style="--cell:'+size+'">'+keys.map(k=>{
   const item=customItem(fields[k]),label=equipmentSlots().find(([key])=>key===k)[1];

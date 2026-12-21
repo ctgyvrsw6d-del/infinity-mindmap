@@ -674,6 +674,9 @@ button.gear-cell:hover,button.gear-cell[aria-pressed=true]{outline:2px solid #83
 .node.mob-node.selected>.shape-svg>*,.node.mob-node.link-origin>.shape-svg>*{fill:none!important;stroke:#a3b8ff!important;stroke-width:1!important;stroke-dasharray:4 4}
 .mob-card-v3{container-type:size;display:block;inset:2px!important}
 .mob-card-layout-v3{position:absolute;inset:0;display:grid;grid-template-columns:37% 59%;gap:4%;grid-template-rows:100%;color:#fff;font-family:Arial,Helvetica,sans-serif;text-align:left;text-shadow:0 1px 3px #000b}
+.mob-view-option{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:600;padding:9px 5px}
+.mob-view-option input{width:18px;height:18px;margin:0;accent-color:#91adff}
+.mob-card-stage-v3.mob-solo{position:absolute;inset:0}
 .mob-card-stage-v3{position:relative;min-width:0}
 .mob-card-stage-v3>.mob-art{position:absolute!important;width:100%!important;height:96%!important;max-width:none!important;left:0;top:2%;filter:drop-shadow(0 3px 3px #0005)}
 .mob-card-copy-v3{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:23% 16% 61%;padding:2cqh 2cqw 2cqh 0;min-width:0;align-items:center}
@@ -977,6 +980,7 @@ function mobCardIcon(key){
  return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor">'+paths[key]+'</svg>';
 }
 function mobCardMarkup(p){
+ if(p.iconOnly)return '<div class="mob-card-stage-v3 mob-solo" role="img" aria-label="'+escapeHTML(p.name)+'">'+mobArt(p.fields.base)+'</div>';
  const f=p.fields||{},m=mobFind(f.base),tier=MOB_TIER.find(x=>x[0]===f.tier)||MOB_TIER[0],e=escapeHTML;
  const name=p.name||m[1],category=tier[1]+' · '+mobCategory(m);
  const stat=(key,label,value)=>{
@@ -1009,7 +1013,7 @@ const SB_DEFS={
 };
 function sbImage(v){return typeof v==='string'&&v.length<=500000&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:''}
 function sbVal(v,k){return k==='n'?sbNum(v):k==='p'?sbNum(v,0,100):k==='i'?(/^[a-z0-9_]{1,90}$/.test(v||'')?v:''):sbText(v,k==='a'?2000:240)}
-function sbPlan(p){if(!p||!Object.hasOwn(SB_DEFS,p.type))return undefined;const d=SB_DEFS[p.type];return {...(p.type==='custom_item'&&p.iconOnly===true?{iconOnly:true}:{}),...(p.type==='equipment'&&p.inventoryView===true?{inventoryView:true}:{}),type:p.type,name:sbText(p.name,100),status:['planned','doing','done'].includes(p.status)?p.status:'planned',notes:sbText(p.notes,3000),fields:Object.fromEntries(d.fields.map(([k,l,t])=>[k,sbVal(p.fields?.[k],t)])),rows:Array.isArray(p.rows)?p.rows.slice(0,200).map((row,i)=>p.type==='mob'?mdNormalize(row,i):Object.fromEntries(d.rows.map(([k,l,t])=>[k,sbVal(row?.[k],t)]))):[],image:sbImage(p.image)}}
+function sbPlan(p){if(!p||!Object.hasOwn(SB_DEFS,p.type))return undefined;const d=SB_DEFS[p.type];return {...((p.type==='custom_item'||p.type==='mob')&&p.iconOnly===true?{iconOnly:true}:{}),...(p.type==='equipment'&&p.inventoryView===true?{inventoryView:true}:{}),type:p.type,name:sbText(p.name,100),status:['planned','doing','done'].includes(p.status)?p.status:'planned',notes:sbText(p.notes,3000),fields:Object.fromEntries(d.fields.map(([k,l,t])=>[k,sbVal(p.fields?.[k],t)])),rows:Array.isArray(p.rows)?p.rows.slice(0,200).map((row,i)=>p.type==='mob'?mdNormalize(row,i):Object.fromEntries(d.rows.map(([k,l,t])=>[k,sbVal(row?.[k],t)]))):[],image:sbImage(p.image)}}
 function sbLabel(p){if(p.type==='equipment')return '♜ '+(p.name||'Player Equipment')+'\nPlayer Equipment · '+SB_DEFS.equipment.fields.slice(0,14).filter(([k])=>p.fields[k]).length+'/14 Slots';if(p.type==='mob_drop')return p.name||'Mob Drop';if(p.type==='custom_item')return p.name||'Custom Item';if(p.type==='mob')return '☠ '+(p.name||'Mob')+'\nHP: '+(p.fields.hp===''?'–':p.fields.hp)+'  ·  DEF: '+(p.fields.defense===''?'–':p.fields.defense);return SB_DEFS[p.type].icon+' '+(p.name||SB_DEFS[p.type].name)+'\n'+SB_DEFS[p.type].name+(p.rows.length?' · '+p.rows.length+' Einträge':'')+'\n'+({planned:'Geplant',doing:'In Entwicklung',done:'Fertig'}[p.status])}
 function sbGui(g,size){const slots={};for(const [k,v] of Object.entries(g?.slots||{})){if(!/^(0|[1-9][0-9]*)$/.test(k)||Number(k)>=size||!v||typeof v!=='object')continue;const a={label:sbText(v.label,60),target:sbText(v.target,60),hidden:!!v.hidden};if(a.label||a.target||a.hidden)slots[k]=a}return {background:sbImage(g?.background),hideGrid:!!g?.hideGrid,slots}}
 
@@ -2232,7 +2236,7 @@ function mobRenderGallery(){
 function mobRenderDetail(){
  const st=sbState,p=st.draft,f=p.fields,m=mobFind(st.base),e=escapeHTML,variant=f.variant||'normal',tier=f.tier||'normal';
  const opts=mobVariants(m[0]);if(!opts.some(v=>v[0]===variant))opts.push([variant,variant]);
- $('mobDetail').innerHTML='<div class="mob-card-editor-v3"><div class="mob-card-v3" id="mobCardLivePreview">'+mobCardMarkup(p)+'</div></div><div class="mob-panel">'+sbField('Name','combatMobName',p.name)+'<input type="hidden" id="combatMobType" value="'+e(st.base)+'"><h3>▥ Stats</h3><div class="mob-stat-grid">'+sbField('♥ HP','combatMobHp',f.hp===''?1000:f.hp,'n')+sbField('◆ Defense','combatMobDef',f.defense===''?0:f.defense,'n')+sbField('⚔ Damage','combatMobDamage',f.damage===''?0:f.damage,'n')+sbField('★ Combat XP','combatMobXp',f.xp===''?0:f.xp,'n')+sbField('↗ Speed','combatMobSpeed',f.speed===''?0:f.speed,'n')+'</div></div><div class="mob-panel">'+sbSelect('Variante','combatMobVariant',opts,variant)+'<h3>Tier / Seltenheit</h3><div class="mob-tier-row">'+MOB_TIER.map(([id,l])=>'<button type="button" class="mob-tier '+(tier===id?'active':'')+'" data-mob-tier="'+id+'" aria-pressed="'+(tier===id)+'">'+l+'</button>').join('')+'</div><details><summary class="tiny-note">Weitere Planungsdetails</summary>'+sbField('Spawn-Bedingungen','mobSpawn',f.spawn,'a')+sbField('Fähigkeiten','mobAbilities',f.abilities,'a')+sbField('Notizen','mobNotes',p.notes,'a')+'</details></div>';
+ $('mobDetail').innerHTML='<label class="mob-view-option"><input id="mobIconOnly" type="checkbox" '+(p.iconOnly?'checked':'')+'>Nur Icon</label><div class="mob-card-editor-v3"><div class="mob-card-v3" id="mobCardLivePreview">'+mobCardMarkup(p)+'</div></div><div class="mob-panel">'+sbField('Name','combatMobName',p.name)+'<input type="hidden" id="combatMobType" value="'+e(st.base)+'"><h3>▥ Stats</h3><div class="mob-stat-grid">'+sbField('♥ HP','combatMobHp',f.hp===''?1000:f.hp,'n')+sbField('◆ Defense','combatMobDef',f.defense===''?0:f.defense,'n')+sbField('⚔ Damage','combatMobDamage',f.damage===''?0:f.damage,'n')+sbField('★ Combat XP','combatMobXp',f.xp===''?0:f.xp,'n')+sbField('↗ Speed','combatMobSpeed',f.speed===''?0:f.speed,'n')+'</div></div><div class="mob-panel">'+sbSelect('Variante','combatMobVariant',opts,variant)+'<h3>Tier / Seltenheit</h3><div class="mob-tier-row">'+MOB_TIER.map(([id,l])=>'<button type="button" class="mob-tier '+(tier===id?'active':'')+'" data-mob-tier="'+id+'" aria-pressed="'+(tier===id)+'">'+l+'</button>').join('')+'</div><details><summary class="tiny-note">Weitere Planungsdetails</summary>'+sbField('Spawn-Bedingungen','mobSpawn',f.spawn,'a')+sbField('Fähigkeiten','mobAbilities',f.abilities,'a')+sbField('Notizen','mobNotes',p.notes,'a')+'</details></div>';
 }
 function mobSync(){
  const p=sbState.draft,f=p.fields;
@@ -2241,7 +2245,13 @@ function mobSync(){
  f.base=sbState.base;
 }
 $('sbContent').addEventListener('input',e=>{if(sbState?.mode==='combatMob'&&e.target.id==='mobSearch'){sbState.query=e.target.value;mobRenderGallery()}});
-function mobUpdateCardPreview(){const preview=$('mobCardLivePreview');if(!preview||sbState?.mode!=='combatMob')return;const p=sbState.draft;const f={...p.fields};for(const [k,id] of [['hp','combatMobHp'],['defense','combatMobDef'],['damage','combatMobDamage'],['xp','combatMobXp']])f[k]=$(id).value;const temp=document.createElement('div');temp.innerHTML=mobCardMarkup({...p,name:$('combatMobName').value,fields:f});const existing=preview.querySelector('.mob-card-copy-v3');if(existing)existing.replaceWith(temp.querySelector('.mob-card-copy-v3'));}
+$('sbContent').addEventListener('change',e=>{
+ if(sbState?.mode!=='combatMob'||e.target.id!=='mobIconOnly')return;
+ mobSync();
+ sbState.draft.iconOnly=e.target.checked;
+ $('mobCardLivePreview').innerHTML=mobCardMarkup(sbState.draft);
+});
+function mobUpdateCardPreview(){if(sbState?.draft?.iconOnly)return;const preview=$('mobCardLivePreview');if(!preview||sbState?.mode!=='combatMob')return;const p=sbState.draft;const f={...p.fields};for(const [k,id] of [['hp','combatMobHp'],['defense','combatMobDef'],['damage','combatMobDamage'],['xp','combatMobXp']])f[k]=$(id).value;const temp=document.createElement('div');temp.innerHTML=mobCardMarkup({...p,name:$('combatMobName').value,fields:f});const existing=preview.querySelector('.mob-card-copy-v3');if(existing)existing.replaceWith(temp.querySelector('.mob-card-copy-v3'));}
 $('sbContent').addEventListener('input',e=>{if(sbState?.mode==='combatMob'&&['combatMobName','combatMobHp','combatMobDef','combatMobDamage','combatMobXp'].includes(e.target.id))mobUpdateCardPreview()});
 $('sbContent').addEventListener('click',e=>{
  if(sbState?.mode!=='combatMob')return;
@@ -2257,7 +2267,12 @@ $('sbContent').addEventListener('click',e=>{
  mobRenderGallery();mobRenderDetail();
 });
 
-function combatSaveMob(openDrops=false){if(sbState?.mode!=='combatMob')return;const state=sbState,p=state.draft;if(objectEditLocked(byId(state.id))){lockNotice();return}const hp=Number($('combatMobHp').value),def=Number($('combatMobDef').value);if(!$('combatMobHp').value||!Number.isFinite(hp)||hp<1||hp>1e12||!Number.isFinite(def)||def<0||def>1e9){notify('Health muss zwischen 1 und 1 Billion liegen; Defense zwischen 0 und 1 Milliarde.');return}mobSync();for(const k of ['damage','xp','speed']){if(p.fields[k]!==''&&(!Number.isFinite(Number(p.fields[k]))||Number(p.fields[k])<0||Number(p.fields[k])>1e12)){notify('Bitte gültige, nichtnegative Stats eingeben.');return}}p.name=p.name.trim()||'Mob';p.fields.hp=hp;p.fields.defense=def;const plan=sbPlan(p);let n=byId(state.id);if(!n){const w=310,h=140,pos=placeNext(w,h);n=normNode({id:uid(),kind:'shape',plan,x:Math.round(pos.x-w/2),y:Math.round(pos.y-h/2),w,h,shape:'round',filled:true,fillColor:'#2a3037',borderColor:'#b16c76',fontSize:18});board.nodes.push(n)}else{n.plan=plan;n.text=sbLabel(plan)}selectedNode=n.id;selectedEdge=null;chosenSlot=null;sbClose();setLinkMode(false);renderNodes();save();notify('Mob gespeichert.');if(openDrops)mdOpen(n.id);else if(state.returnToSim)state.equipmentId?equipmentCombat(state.equipmentId,n.id):openCombatSimulator(n.id,state.weaponId)}
+function combatSaveMob(openDrops=false){if(sbState?.mode!=='combatMob')return;const state=sbState,p=state.draft;if(objectEditLocked(byId(state.id))){lockNotice();return}const hp=Number($('combatMobHp').value),def=Number($('combatMobDef').value);if(!$('combatMobHp').value||!Number.isFinite(hp)||hp<1||hp>1e12||!Number.isFinite(def)||def<0||def>1e9){notify('Health muss zwischen 1 und 1 Billion liegen; Defense zwischen 0 und 1 Milliarde.');return}mobSync();for(const k of ['damage','xp','speed']){if(p.fields[k]!==''&&(!Number.isFinite(Number(p.fields[k]))||Number(p.fields[k])<0||Number(p.fields[k])>1e12)){notify('Bitte gültige, nichtnegative Stats eingeben.');return}}p.name=p.name.trim()||'Mob';p.fields.hp=hp;p.fields.defense=def;const plan=sbPlan(p);let n=byId(state.id);if(!n){const w=plan.iconOnly?140:310,h=140,pos=placeNext(w,h);n=normNode({id:uid(),kind:'shape',plan,x:Math.round(pos.x-w/2),y:Math.round(pos.y-h/2),w,h,shape:'round',filled:true,fillColor:'#2a3037',borderColor:'#b16c76',fontSize:18});board.nodes.push(n)}else{
+ if(!!plan.iconOnly!==!!n.plan.iconOnly&&!objectPositionLocked(n)){
+  n.w=Math.round(n.h*(plan.iconOnly?1:310/140));
+ }
+ n.plan=plan;n.text=sbLabel(plan)
+}selectedNode=n.id;selectedEdge=null;chosenSlot=null;sbClose();setLinkMode(false);renderNodes();save();notify('Mob gespeichert.');if(openDrops)mdOpen(n.id);else if(state.returnToSim)state.equipmentId?equipmentCombat(state.equipmentId,n.id):openCombatSimulator(n.id,state.weaponId)}
 
 /* Player Equipment Simulator: builds are ordinary saved Mindmap nodes.
    Items are referenced by ID, never copied, so edits use the current stats. */

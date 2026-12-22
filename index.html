@@ -1026,7 +1026,7 @@ function normItemSlot(slot){if(!slot||typeof slot!=='object'||typeof slot.id!=='
 function inventoryLabel(type){return type==='small_chest'?'Small Chest':type==='large_chest'?'Large Chest':'Crafting'}
 function inventoryCount(type){return type==='small_chest'?27:type==='large_chest'?54:9}
 function normNode(n){const craft=n.kind==='craft';const inventoryType=craft&&['small_chest','large_chest'].includes(n.inventoryType)?n.inventoryType:'crafting';const chest=craft&&inventoryType!=='crafting';return {id:String(n.id||uid()).slice(0,60),kind:craft?'craft':'shape',positionLocked:n.positionLocked===true,editLocked:n.editLocked===true,rotation:tabAngle(n.rotation),image:!craft&&!n.plan?sbImage(n.image):'',attachment:!craft&&!n.plan?tabAttachment(n.attachment):null,inventoryType:craft?inventoryType:undefined,plan:craft?undefined:sbPlan(n.plan),gui:chest?sbGui(n.gui,inventoryCount(inventoryType)):undefined,x:clamp(Number(n.x)||0,-1e7,1e7),y:clamp(Number(n.y)||0,-1e7,1e7),w:craft?(chest?584:410):clamp(Number(n.w)||260,100,1000),h:craft?(inventoryType==='large_chest'?440:257):clamp(Number(n.h)||130,95,800),text:!craft&&sbPlan(n.plan)?sbLabel(sbPlan(n.plan)):String(n.text||(craft?inventoryLabel(inventoryType):'')).slice(0,5000),recipe:craft?Array.from({length:inventoryCount(inventoryType)},(_,i)=>normItemSlot(n.recipe?.[i])):undefined,result:craft&&!chest?normItemSlot(n.result):undefined,shape:types.includes(n.shape)?n.shape:'round',borderColor:validColor(n.borderColor,'#e4e8ef'),borderWidth:clamp(Number(n.borderWidth)||2,1,10),textColor:validColor(n.textColor,'#f1f2f5'),font:n.font in fonts?n.font:'sans',fontSize:clamp(Number(n.fontSize)||18,10,52),fontWeight:['400','600','700'].includes(String(n.fontWeight))?String(n.fontWeight):'400',align:['left','center','right'].includes(n.align)?n.align:'center',filled:Boolean(n.filled),fillColor:validColor(n.fillColor,'#30333b'),submapId:!craft&&!sbPlan(n.plan)&&/^[a-f0-9]{36}$/.test(n.submapId||'')?n.submapId:null,submapEnabled:!craft&&!sbPlan(n.plan)&&Boolean(n.submapEnabled)&&/^[a-f0-9]{36}$/.test(n.submapId||'')}}
-function normEdge(e){return {id:String(e.id||uid()).slice(0,60),from:e.from,to:e.to,positionLocked:e.positionLocked===true,editLocked:e.editLocked===true,color:validColor(e.color,'#afb5bf'),width:clamp(Number(e.width)||2,1,10),fromPort:sides.includes(e.fromPort)?e.fromPort:null,toPort:sides.includes(e.toPort)?e.toPort:null,style:['curve','straight','elbow'].includes(e.style)?e.style:'curve',dash:['solid','dash','dot'].includes(e.dash)?e.dash:'solid',arrow:['none','end','both'].includes(e.arrow)?e.arrow:'end'}}
+function normEdge(e){return {id:String(e.id||uid()).slice(0,60),from:e.from,to:e.to,positionLocked:e.positionLocked===true,editLocked:e.editLocked===true,color:validColor(e.color,'#afb5bf'),width:clamp(Number(e.width)||2,1,10),fromPort:sides.includes(e.fromPort)?e.fromPort:null,toPort:sides.includes(e.toPort)?e.toPort:null,style:['curve','straight','elbow'].includes(e.style)?e.style:'curve',dash:['solid','dash','dot'].includes(e.dash)?e.dash:'solid',...(['diamond','dot','open'].includes(e.tip)?{tip:e.tip}:{}),arrow:['none','end','both'].includes(e.arrow)?e.arrow:'end'}}
 function validBoard(data){if(!data||typeof data!=='object')return null;const nodes=(Array.isArray(data.nodes)?data.nodes:[]).filter(n=>n&&typeof n.id==='string'&&Number.isFinite(n.x)&&Number.isFinite(n.y)).slice(0,1500).map(normNode);const ids=new Set(nodes.map(n=>n.id));const edges=(Array.isArray(data.edges)?data.edges:[]).filter(e=>e&&ids.has(e.from)&&ids.has(e.to)&&e.from!==e.to).slice(0,5000).map(normEdge);const favorites=(Array.isArray(data.favorites)?data.favorites:[]).filter(id=>typeof id==='string'&&id.length<=90&&(/^[a-z0-9_]+$/).test(id)).slice(0,2400);return {title:String(data.title||'Meine Mindmap').slice(0,70),nodes,edges,customItems:[...new Map((Array.isArray(data.customItems)?data.customItems:[]).slice(0,800).map(normCustomItem).filter(Boolean).map(item=>[item.id,item])).values()],favorites:[...new Set(favorites)],parent:data.parent&&/^[a-f0-9]{36}$/.test(data.parent.boardId||'')&&typeof data.parent.nodeId==='string'?{boardId:data.parent.boardId,nodeId:data.parent.nodeId,title:String(data.parent.title||'Mindmap').slice(0,70)}:null}}
 function boardFromUrl(){const s=new URLSearchParams(location.hash.replace(/^#/,''));const k=s.get('b');return /^[a-f0-9]{36}$/.test(k||'')?k:null}
 let boardId=boardFromUrl()||uid();
@@ -1507,7 +1507,13 @@ function pickEdgePointLocal(n,target){const cx=n.x+n.w/2,cy=n.y+n.h/2,dx=target.
  if(n.shape==='circle'||n.shape==='ellipse'){const den=Math.sqrt((dx/w)**2+(dy/h)**2)||1;return {x:cx+dx/den,y:cy+dy/den}}
  let poly;if(n.shape==='triangle')poly=[[0,-h],[w,h],[-w,h]];else if(n.shape==='diamond')poly=[[0,-h],[w,0],[0,h],[-w,0]];else poly=[[-w,-h],[w,-h],[w,h],[-w,h]];
  const det=(a,b,c,d)=>a*d-b*c;let best=Infinity;for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],sx=q[0]-p[0],sy=q[1]-p[1],den=det(dx,dy,sx,sy);if(Math.abs(den)<1e-9)continue;const t=det(p[0],p[1],sx,sy)/den,u=det(p[0],p[1],dx,dy)/den;if(t>0&&t<best&&u>=0&&u<=1)best=t}const t=Number.isFinite(best)?best:1;return {x:cx+dx*t,y:cy+dy*t}}
-function arrowGeom(p,heading,size,color){
+function edgeTip(e){return e.tip||(byId(e.to)?.plan?.type==='mob'?'diamond':'open')}
+function arrowGeom(p,heading,size,color,tip){
+ if(tip==='dot'||tip==='diamond'){
+  const r=2.4+size*.68,angle=Math.atan2(heading.y,heading.x)*180/Math.PI;
+  const mark=tip==='dot'?`<circle r="${r}"/>`:`<path d="M ${-r*1.52} 0 L 0 ${-r} L ${r*1.52} 0 L 0 ${r} Z"/>`;
+  return `<g class="arrow-head" transform="translate(${p.x} ${p.y}) rotate(${angle})" fill="${color}"><g transform="scale(1.82)" opacity=".145">${mark}</g>${mark}</g>`
+ }
  const mag=Math.hypot(heading.x,heading.y);
  if(!mag)return '';
  const ux=heading.x/mag,uy=heading.y/mag,L=5.5+size*1.1,W=L*.78;
@@ -1519,7 +1525,7 @@ function spaceMobArrow(q,b,e,heading,limit){
  if(b.plan?.type!=='mob'||e.arrow==='none')return;
  const length=Math.hypot(heading.x,heading.y);
  if(!length)return;
- const gap=Math.min(9+e.width,limit*.22);
+ const gap=Math.min((edgeTip(e)==='open'?9:14)+e.width,limit*.26);
  q.x-=heading.x/length*gap;q.y-=heading.y/length*gap;
 }
 // Bundle matching vertical connections to a row of mobs, keeping each drop selectable.
@@ -1536,13 +1542,15 @@ function branchMobEdges(valid){
  for(const group of groups.values()){
   if(group.length<2)continue;
   const {p}=group[0],top=Math.min(...group.map(g=>g.q.y));
-  const y=p.y+(top-p.y)*.45;
+  const y=p.y+Math.min(23,(top-p.y)*.24);
+  // A short stem splits into smooth arcs, each arriving vertically.
   for(const g of group){
-   const {q}=g,dx=q.x-p.x,sign=Math.sign(dx);
-   const r=Math.min(18,Math.abs(dx)/2,(q.y-y)*.45);
-   g.d=dx===0?`M ${p.x} ${p.y} V ${q.y}`:
-    `M ${p.x} ${p.y} V ${y} H ${q.x-sign*r} Q ${q.x} ${y} ${q.x} ${y+r} V ${q.y}`;
+   const {q}=g,dx=q.x-p.x,dy=q.y-y;
+   const spread=Math.min(.76,.38+Math.abs(dx)/(dy*8));
+   const rise=dy*.7*Math.exp(-Math.abs(dx)/(dy*1.05));
+   g.d=`M ${p.x} ${p.y} V ${y} C ${p.x+dx*spread} ${y+rise} ${q.x} ${y+dy*.27} ${q.x} ${q.y}`;
   }
+  group[0].junction={x:p.x,y}
  }
 }
 function portWorld(n,side){return tabRotate(portWorldLocal(n,side),{x:n.x+n.w/2,y:n.y+n.h/2},tabAngle(n.rotation))}
@@ -1572,7 +1580,7 @@ function edgeGeometry(e){const a=byId(e.from),b=byId(e.to);if(!a||!b)return null
  return {p,q,d,startDirection,endDirection}
 }
 function drawEdges(){const valid=board.edges.map(e=>({edge:e,geo:edgeGeometry(e)})).filter(x=>x.geo);branchMobEdges(valid);if(!valid.length){edgeLayer.innerHTML='';edgeLayer.style.width='0px';edgeLayer.style.height='0px';return}const xs=valid.flatMap(v=>[v.geo.p.x,v.geo.q.x]),ys=valid.flatMap(v=>[v.geo.p.y,v.geo.q.y]);const minx=Math.min(...xs)-120,miny=Math.min(...ys)-120,maxx=Math.max(...xs)+120,maxy=Math.max(...ys)+120;edgeLayer.style.left=minx+'px';edgeLayer.style.top=miny+'px';edgeLayer.style.width=(maxx-minx)+'px';edgeLayer.style.height=(maxy-miny)+'px';edgeLayer.setAttribute('viewBox',`${minx} ${miny} ${maxx-minx} ${maxy-miny}`);
- edgeLayer.innerHTML=valid.map(({edge:e,geo:g})=>{const chosen=e.id===selectedEdge;const dash=e.dash==='dash'?'10 7':e.dash==='dot'?'2 8':'';const head1=e.arrow==='both'?arrowGeom(g.p,g.startDirection,e.width,e.color):'';const head2=e.arrow!=='none'?arrowGeom(g.q,g.endDirection,e.width,e.color):'';return `<g data-edge="${escapeHTML(e.id)}"><path class="edge-visible" d="${g.d}" stroke="${e.color}" stroke-width="${e.width+(chosen?1:0)}" ${dash?`stroke-dasharray="${dash}"`:''}/>${chosen?`<path class="edge-visible" d="${g.d}" stroke="#b8caff" opacity=".25" stroke-width="${e.width+7}"/>`:''}${head1}${head2}<path class="edge-hit" d="${g.d}" data-edge="${escapeHTML(e.id)}"/></g>`}).join('')}
+ edgeLayer.innerHTML=valid.map(({edge:e,geo:g})=>{const chosen=e.id===selectedEdge;const dash=e.dash==='dash'?'10 7':e.dash==='dot'?'2 8':'';const head1=e.arrow==='both'?arrowGeom(g.p,g.startDirection,e.width,e.color,edgeTip(e)):'';const head2=e.arrow!=='none'?arrowGeom(g.q,g.endDirection,e.width,e.color,edgeTip(e)):'';return `<g data-edge="${escapeHTML(e.id)}"><path class="edge-visible" d="${g.d}" stroke="${e.color}" stroke-width="${e.width+(chosen?1:0)}" ${dash?`stroke-dasharray="${dash}"`:''}/>${chosen?`<path class="edge-visible" d="${g.d}" stroke="#b8caff" opacity=".25" stroke-width="${e.width+7}"/>`:''}${g.junction?`<circle cx="${g.junction.x}" cy="${g.junction.y}" r="${e.width+1.6}" fill="${e.color}"/>`:''}${head1}${head2}<path class="edge-hit" d="${g.d}" data-edge="${escapeHTML(e.id)}"/></g>`}).join('')}
 function refreshSelection(){syncObjectLockVisuals();tabSelection();
  for(const el of nodeLayer.children){el.classList.toggle('selected',el.dataset.id===selectedNode);el.classList.toggle('link-origin',el.dataset.id===pendingLink?.id)}
  // Die gewählte Crafting-Zelle muss auch visuell abgewählt werden.
@@ -1742,6 +1750,7 @@ function renderInspectorContent(){const el=$('inspector');const n=byId(selectedN
  <div class="field"><label class="field-label">Verlauf</label>${menuChips('style',[['curve','Gebogen'],['straight','Gerade'],['elbow','Eckig']],e.style)}</div>
  <div class="field"><label class="field-label">Linienart</label>${menuChips('dash',[['solid','Durchgezogen'],['dash','Gestrichelt'],['dot','Gepunktet']],e.dash)}</div>
  <div class="field"><label class="field-label">Pfeilspitzen</label>${menuChips('arrow',[['none','Keine'],['end','Eine'],['both','Beide']],e.arrow)}</div>
+ <div class="field"><label class="field-label">Spitzenform</label>${menuChips('tip',[['diamond','◆ Raute'],['dot','● Punkt'],['open','› Pfeil']],edgeTip(e))}</div>
  ${colorField('Linienfarbe','color',e.color)}
  <div class="field field-inline"><label class="field-label" for="lwidth">Linienstärke</label><input class="number" id="lwidth" type="number" min="1" max="10" step="1" data-set="width" value="${e.width}"></div>
  <p class="tiny-note">Die Verbindung folgt automatisch, wenn du eine Form verschiebst.</p>

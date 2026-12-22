@@ -678,8 +678,11 @@ button.gear-cell:hover,button.gear-cell[aria-pressed=true]{outline:2px solid #83
 .mob-view-option input{width:18px;height:18px;margin:0;accent-color:#91adff}
 .mob-card-stage-v3.mob-solo{position:absolute;inset:0}
 #mobCaptionField[hidden]{display:none}
-.mob-icon-title{position:absolute;inset:0 0 auto;height:16.6667%;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 min(12cqw,10.5cqh,var(--caption-fit)) / 1 Arial,sans-serif;color:inherit;text-shadow:0 1px 3px #000b}
-.mob-icon-title+.mob-solo{top:16.6667%}
+.mob-icon-title{position:absolute;top:0;left:50%;transform:translateX(-50%);width:max-content;height:14%;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;letter-spacing:normal;font:700 min(12cqw,10.5cqh,var(--caption-fit)) / 1 Arial,sans-serif;color:inherit;text-shadow:0 1px 3px #000b}
+.mob-icon-title+.mob-solo{top:23%}
+/* Keep the caption and top connector on the same axis. The Zombie's
+   outstretched arms put its head 7.5% of the rendered height to the right. */
+.mob-icon-title+.mob-solo.mob-zombie-axis{right:min(19.6cqw,11.1cqh)}
 #mobCardLivePreview{color:#fff}
 .mob-card-stage-v3{position:relative;min-width:0}
 .mob-card-stage-v3>.mob-art{position:absolute!important;width:100%!important;height:96%!important;max-width:none!important;left:0;top:2%;filter:drop-shadow(0 3px 3px #0005)}
@@ -992,7 +995,7 @@ function mobCaptionMarkup(p){
  return '<span class="mob-icon-title" style="--caption-fit:'+fit+'cqw">'+escapeHTML(label)+'</span>'
 }
 function mobCardMarkup(p){
- if(p.iconOnly)return mobCaptionMarkup(p)+'<div class="mob-card-stage-v3 mob-solo" role="img" aria-label="'+escapeHTML(p.name)+'">'+mobArt(p.fields.base)+'</div>';
+ if(p.iconOnly)return mobCaptionMarkup(p)+'<div class="mob-card-stage-v3 mob-solo'+(p.fields.base==='zombie'?' mob-zombie-axis':'')+'" role="img" aria-label="'+escapeHTML(p.name)+'">'+mobArt(p.fields.base)+'</div>';
  const f=p.fields||{},m=mobFind(f.base),tier=MOB_TIER.find(x=>x[0]===f.tier)||MOB_TIER[0],e=escapeHTML;
  const name=p.name||m[1],category=tier[1]+' · '+mobCategory(m);
  const stat=(key,label,value)=>{

@@ -701,6 +701,8 @@ button.gear-cell:hover,button.gear-cell[aria-pressed=true]{outline:2px solid #83
 .mob-card-stat-v3 b{order:1;color:#fff;font-size:min(1.14em,var(--value-fit));font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mob-card-editor-v3{position:relative;aspect-ratio:2.08;min-height:110px;width:100%;margin-bottom:5px}
 .mob-card-editor-v3>.mob-card-v3{position:absolute;inset:0!important}
+/* Match the captioned 140 × 168 node in the live preview, including its 2px inset. */
+.mob-card-editor-v3:has(.mob-icon-title){width:min(100%,136px);aspect-ratio:136/164;min-height:0;margin-inline:auto;justify-self:center}
 
 </style>
 </head>
